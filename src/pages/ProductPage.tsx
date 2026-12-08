@@ -4,29 +4,43 @@ import Breadcrumbs from '../components/Breadcrumbs'
 import ProductCard from '../components/ProductCard'
 import Icon from '../components/Icon'
 import AddToCartButton from '../components/AddToCartButton'
+import StockStatus from '../components/StockStatus'
 import Lightbox from '../components/Lightbox'
 import PriceBlock, { discountPercent } from '../components/PriceBlock'
 import { siteConfig } from '../config/site'
+import { useFavorites } from '../favorites/FavoritesContext'
+import { formatMoney } from '../utils/format'
 import { getCategoriesSync, getProductsSync } from '../data/repository'
 import Stub from './Stub'
 
 export default function ProductPage() {
   const { slug } = useParams()
+  const fav = useFavorites()
   const all = getProductsSync()
   const product = all.find((p) => p.slug === slug)
   const [active, setActive] = useState(0)
   const [zoom, setZoom] = useState(false)
+  const [variantId, setVariantId] = useState<string | undefined>()
   useEffect(() => {
     setActive(0)
     setZoom(false)
+    setVariantId(undefined)
   }, [slug])
 
   if (!product) return <Stub />
   const images = product.images?.length ? product.images : product.imageUrl ? [product.imageUrl] : []
   const current = Math.min(active, Math.max(images.length - 1, 0))
   const percent = discountPercent(product)
+  const variants = product.variants ?? []
+  // За замовчуванням обрано найдешевше фасування (список відсортований за ціною).
+  const selected = variants.find((v) => v.id === variantId) ?? variants[0]
   const category = getCategoriesSync().find((c) => c.slug === product.categorySlug)
-  const related = all.filter((p) => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4)
+  const productCategories = product.categorySlugs
+    .map((s) => getCategoriesSync().find((c) => c.slug === s))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c))
+  const related = all
+    .filter((p) => p.id !== product.id && p.categorySlugs.some((s) => product.categorySlugs.includes(s)))
+    .slice(0, 4)
 
   return (
     <div className="container product">
@@ -66,7 +80,7 @@ export default function ProductPage() {
                   onClick={() => setActive(i)}
                   aria-label={`Фото ${i + 1}`}
                 >
-                  <img src={src} alt="" />
+                  <img src={src} alt="" loading="lazy" decoding="async" />
                 </button>
               ))}
             </div>
@@ -82,10 +96,28 @@ export default function ProductPage() {
             {product.name}
             {product.note && <span className="card__note"> {product.note}</span>}
           </h1>
-          <PriceBlock product={product} large />
-          <div className={`card__stock${product.inStock ? '' : ' is-out'}`}>
-            <i /> {product.inStock ? 'В наявності' : 'Немає в наявності'}
-          </div>
+          <PriceBlock product={product} large variant={selected} />
+          {variants.length > 0 && (
+            <div className="variants" role="radiogroup" aria-label="Фасування">
+              <span className="variants__title">Фасування:</span>
+              <div className="variants__list">
+                {variants.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={v.id === selected?.id}
+                    className={`variants__chip${v.id === selected?.id ? ' is-active' : ''}`}
+                    onClick={() => setVariantId(v.id)}
+                  >
+                    <strong>{v.label}</strong>
+                    <small>{formatMoney(v.price, product.currency)}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <StockStatus product={product} />
           {product.description && <p className="product__desc">{product.description}</p>}
           <ul className="product__facts">
             <li>
@@ -98,7 +130,26 @@ export default function ProductPage() {
               <Icon name="truck" size={18} /> {siteConfig.delivery}
             </li>
           </ul>
-          <AddToCartButton product={product} className="btn btn--orange product__buy" />
+          {productCategories.length > 1 && (
+            <p className="product__cats">
+              Категорії:{' '}
+              {productCategories.map((c, i) => (
+                <span key={c.slug}>
+                  {i > 0 && ', '}
+                  <Link to={`/category/${c.slug}`}>{c.name}</Link>
+                </span>
+              ))}
+            </p>
+          )}
+          <AddToCartButton product={product} className="btn btn--orange product__buy" variantId={selected?.id} />
+          <button
+            type="button"
+            className={`product__fav${fav.has(product.id) ? ' is-active' : ''}`}
+            aria-pressed={fav.has(product.id)}
+            onClick={() => fav.toggle(product.id)}
+          >
+            <Icon name="heart" size={18} /> {fav.has(product.id) ? 'В обраному' : 'Додати в обране'}
+          </button>
         </div>
       </div>
       {related.length > 0 && (

@@ -8,13 +8,13 @@ export const categories: Category[] = [
   { id: 'c3', slug: 'ryba', name: 'Риба', menuName: 'Риба', emoji: '🐟' },
   { id: 'c4', slug: 'napivfabrykaty', name: 'Напівфабрикати', menuName: 'Напівфабрикати', emoji: '🥟' },
   { id: 'c5', slug: 'kovbasy', name: 'Ковбаси та м’ясні вироби', menuName: 'Ковбаси', emoji: '🌭' },
-  { id: 'c6', slug: 'syry', name: 'Сири та молочні продукти', menuName: 'Сири', emoji: '🧀' },
+  { id: 'c6', slug: 'syry', name: 'Молочні продукти', menuName: 'Молочні продукти', emoji: '🧀' },
   { id: 'c7', slug: 'sousy-olii', name: 'Соуси та олія', menuName: 'Соуси та олія', emoji: '🫒' },
   { id: 'c8', slug: 'bakaliia', name: 'Бакалія та консервація', menuName: 'Бакалія', emoji: '🥫' },
   { id: 'c9', slug: 'inshe', name: 'Інше', menuName: 'Інше', emoji: '🎁' },
 ]
 
-export const products: Product[] = [
+export const products: Product[] = ([
   { id: 'p1', slug: 'krevetky-tygrovi', name: 'Креветки тигрові', note: '(розмір 16/20)', categorySlug: 'moreprodukty', price: 899, unit: 'кг', inStock: true, isNew: true, emoji: '🦐' },
   { id: 'p2', slug: 'losos-file', name: 'Лосось філе', note: 'охолоджений', categorySlug: 'ryba', price: 799, unit: 'кг', inStock: true, isNew: true, emoji: '🍣' },
   { id: 'p3', slug: 'grebinci-morski', name: 'Гребінці морські', note: '(свіжі)', categorySlug: 'moreprodukty', price: 1299, unit: 'кг', inStock: true, isNew: true, emoji: '🐚' },
@@ -36,4 +36,4 @@ export const products: Product[] = [
   { id: 'p19', slug: 'sous-teriiaki', name: 'Соус теріякі', note: '(250 мл)', categorySlug: 'sousy-olii', price: 129, unit: 'шт', inStock: true, emoji: '🍶' },
   { id: 'p20', slug: 'tunets-konservovanyi', name: 'Тунець консервований', note: '(185 г)', categorySlug: 'bakaliia', price: 119, unit: 'шт', inStock: true, emoji: '🥫' },
   { id: 'p21', slug: 'podarunkovyi-nabir', name: 'Подарунковий набір', note: '«Море»', categorySlug: 'inshe', price: 1499, unit: 'шт', inStock: true, isNew: true, emoji: '🎁' },
-]
+] as Omit<Product, 'currency' | 'categorySlugs'>[]).map((p) => ({ currency: 'UAH' as const, categorySlugs: [p.categorySlug], ...p }))

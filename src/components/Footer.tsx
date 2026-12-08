@@ -3,6 +3,7 @@ import { siteConfig } from '../config/site'
 import { getCategoriesSync } from '../data/repository'
 import Logo from './Logo'
 import Icon from './Icon'
+import ViberLogo from './ViberLogo'
 
 export default function Footer() {
   const categories = getCategoriesSync().slice(0, 3)
@@ -36,9 +37,6 @@ export default function Footer() {
               <Link to="/delivery">Доставка</Link>
             </li>
             <li>
-              <Link to="/payment">Оплата</Link>
-            </li>
-            <li>
               <Link to="/contacts">Контакти</Link>
             </li>
           </ul>
@@ -48,12 +46,23 @@ export default function Footer() {
           <ul className="footer__contacts">
             {siteConfig.phone && (
               <li>
-                <Icon name="phone" size={16} /> <a href={`tel:${siteConfig.phone.replace(/\s/g, '')}`}>{siteConfig.phone}</a>
+                <Icon name="phone" size={16} /> {siteConfig.contactName}:{' '}
+                <a href={`tel:${siteConfig.phone}`}>{siteConfig.phoneDisplay}</a>
               </li>
             )}
             <li>
               <Icon name="pin" size={16} /> {siteConfig.address}
             </li>
+            {siteConfig.workHours && (
+              <li>
+                <Icon name="calendar" size={16} /> На зв’язку: {siteConfig.workHours}
+              </li>
+            )}
+            {siteConfig.viberUrl && (
+              <li>
+                <ViberLogo size={18} /> <a href={siteConfig.viberUrl}>Написати у Viber</a>
+              </li>
+            )}
             {siteConfig.telegramUrl && (
               <li>
                 <Icon name="telegram" size={16} />{' '}
@@ -75,13 +84,8 @@ export default function Footer() {
               Відкрити в Google Maps
             </a>
           </div>
-          {(siteConfig.telegramUrl || siteConfig.instagramUrl || siteConfig.facebookUrl) && (
+          {(siteConfig.instagramUrl || siteConfig.facebookUrl) && (
             <div className="footer__social">
-              {siteConfig.telegramUrl && (
-                <a href={siteConfig.telegramUrl} aria-label="Telegram" target="_blank" rel="noreferrer">
-                  <Icon name="telegram" size={18} />
-                </a>
-              )}
               {siteConfig.instagramUrl && (
                 <a href={siteConfig.instagramUrl} aria-label="Instagram" target="_blank" rel="noreferrer">
                   <Icon name="instagram" size={18} />

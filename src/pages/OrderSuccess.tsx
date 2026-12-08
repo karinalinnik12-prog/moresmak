@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import { siteConfig } from '../config/site'
 import { getOrder, paymentLabels, type Order } from '../data/orders'
-import { formatDateUk, formatPrice } from '../utils/format'
+import { formatMoney, formatTotals, pickupLabel } from '../utils/format'
 import Stub from './Stub'
 
 export default function OrderSuccess() {
@@ -44,8 +44,8 @@ export default function OrderSuccess() {
         <h2>Отримання</h2>
         {d.method === 'pickup' ? (
           <p>
-            Самовивіз: {siteConfig.address}, п’ятниця
-            {d.pickupDate && `, ${formatDateUk(new Date(d.pickupDate))}`}
+            Самовивіз: {siteConfig.address}
+            {d.pickupDate && `, ${pickupLabel(d.pickupDate)}`}
           </p>
         ) : (
           <p>
@@ -60,18 +60,18 @@ export default function OrderSuccess() {
         )}
         <h2>Склад замовлення</h2>
         <ul className="summary__items">
-          {order.items.map((i) => (
-            <li key={i.productId}>
+          {order.items.map((i, idx) => (
+            <li key={`${i.productId}:${i.variantId ?? ''}:${idx}`}>
               <span>
                 {i.name} <small>× {i.qty}</small>
               </span>
-              <strong>{formatPrice(i.price * i.qty)}</strong>
+              <strong>{formatMoney(i.price * i.qty, i.currency)}</strong>
             </li>
           ))}
         </ul>
         <div className="summary__row summary__row--total">
           <span>Разом</span>
-          <strong>{formatPrice(order.total)}</strong>
+          <strong>{formatTotals(order.total, order.totalUsd)}</strong>
         </div>
       </div>
 

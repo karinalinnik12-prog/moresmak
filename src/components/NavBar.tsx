@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { getCategoriesSync } from '../data/repository'
+import CategoryIcon from './CategoryIcon'
 import Icon from './Icon'
 
 export default function NavBar() {
@@ -16,9 +17,7 @@ export default function NavBar() {
           {categories.map((c) => (
             <li key={c.id}>
               <Link to={`/category/${c.slug}`} className="navbar__link">
-                <span className="navbar__emoji" aria-hidden="true">
-                  {c.emoji}
-                </span>
+                <CategoryIcon slug={c.slug} fallback={c.emoji} />
                 <span>{c.menuName}</span>
               </Link>
             </li>

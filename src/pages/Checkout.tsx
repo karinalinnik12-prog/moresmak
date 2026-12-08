@@ -7,7 +7,9 @@ import { siteConfig } from '../config/site'
 import Combobox from '../components/Combobox'
 import { getBranches, searchCities, type NpOption } from '../data/novaposhta'
 import { paymentLabels, submitOrder, toOrderItems, type DeliveryMethod, type PaymentMethod } from '../data/orders'
-import { formatDateUk, formatPrice, nextFriday } from '../utils/format'
+import { formatIsoUk, formatMoney, formatTotals, pickupOptions } from '../utils/format'
+import { normalizePhone } from '../utils/phone'
+import { useAuth } from '../auth/AuthContext'
 
 interface Errors {
   name?: string
@@ -16,16 +18,8 @@ interface Errors {
   branch?: string
 }
 
-/** Приймає 0XXXXXXXXX або 380XXXXXXXXX (з пробілами, дужками, дефісами). Повертає +380XXXXXXXXX. */
-function normalizePhone(raw: string): string | null {
-  const digits = raw.replace(/\D/g, '')
-  if (/^380\d{9}$/.test(digits)) return `+${digits}`
-  if (/^0\d{9}$/.test(digits)) return `+38${digits}`
-  return null
-}
-
 export default function Checkout() {
-  const { lines, total, clear } = useCart()
+  const { lines, totals, clear } = useCart()
   const navigate = useNavigate()
 
   const [name, setName] = useState('')
@@ -47,7 +41,17 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  const friday = nextFriday()
+  const pickups = pickupOptions()
+  const [pickupIso, setPickupIso] = useState(pickups[0].iso)
+  const { user } = useAuth()
+
+  // Залогінений клієнт: підставляємо ім’я й телефон з профілю (лише в порожні поля).
+  useEffect(() => {
+    if (!user) return
+    const meta = user.user_metadata ?? {}
+    setName((v) => v || String(meta.name ?? ''))
+    setPhone((v) => v || String(meta.phone ?? ''))
+  }, [user])
 
   // Варіанти оплати залежать від способу отримання; при зміні отримання оплата скидається на типову.
   const paymentOptions: PaymentMethod[] = method === 'pickup' ? ['cash-on-pickup', 'card-transfer'] : ['cod', 'card-transfer']
@@ -127,12 +131,13 @@ export default function Checkout() {
         customer: { name: name.trim(), phone: normalizePhone(phone)! },
         delivery:
           method === 'pickup'
-            ? { method, pickupDate: friday.toISOString().slice(0, 10) }
+            ? { method, pickupDate: pickupIso }
             : { method, city: (cityOpt?.label ?? city).trim(), branch: (branchOpt?.label ?? branch).trim() },
         payment,
         comment: comment.trim() || undefined,
         items: toOrderItems(lines),
-        total,
+        total: totals.uah,
+        totalUsd: totals.usd,
       })
       clear()
       navigate(`/order/${order.number}`, { replace: true })
@@ -197,12 +202,25 @@ export default function Checkout() {
             <label className={`option${method === 'pickup' ? ' is-active' : ''}`}>
               <input type="radio" name="method" checked={method === 'pickup'} onChange={() => chooseMethod('pickup')} />
               <span>
-                <strong>Самовивіз щоп’ятниці</strong>
-                <small>
-                  {siteConfig.address}. Найближча дата: п’ятниця, {formatDateUk(friday)}
-                </small>
+                <strong>Самовивіз (вівторок і п’ятниця)</strong>
+                <small>{siteConfig.address}</small>
               </span>
             </label>
+            {method === 'pickup' && (
+              <div className="checkout__np">
+                {pickups.map((p) => (
+                  <label key={p.iso} className={`option${pickupIso === p.iso ? ' is-active' : ''}`}>
+                    <input type="radio" name="pickupDay" checked={pickupIso === p.iso} onChange={() => setPickupIso(p.iso)} />
+                    <span>
+                      <strong>
+                        {p.weekday}, {formatIsoUk(p.iso)}
+                      </strong>
+                      <small>{p.time}</small>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
             <label className={`option${method === 'nova-poshta' ? ' is-active' : ''}`}>
               <input
                 type="radio"
@@ -327,18 +345,19 @@ export default function Checkout() {
         <aside className="summary">
           <h2>Ваше замовлення</h2>
           <ul className="summary__items">
-            {lines.map(({ product, qty, total: lineTotal }) => (
-              <li key={product.id}>
+            {lines.map(({ key, product, variant, qty, total: lineTotal }) => (
+              <li key={key}>
                 <span>
-                  {product.name} <small>× {qty}</small>
+                  {product.name}
+                  {variant ? ` (${variant.label})` : ''} <small>× {qty}</small>
                 </span>
-                <strong>{formatPrice(lineTotal)}</strong>
+                <strong>{formatMoney(lineTotal, product.currency)}</strong>
               </li>
             ))}
           </ul>
           <div className="summary__row summary__row--total">
             <span>До сплати</span>
-            <strong>{formatPrice(total)}</strong>
+            <strong>{formatTotals(totals.uah, totals.usd)}</strong>
           </div>
           {failed && (
             <p className="field__error" role="alert">

@@ -33,8 +33,8 @@ export function queryProducts(all: Product[], { categorySlug, q, sort, inStockOn
         .map((t) => (t.length > 4 ? t.slice(0, -1) : t))
     : []
   const result = all.filter((p) => {
-    if (categorySlug && p.categorySlug !== categorySlug) return false
-    if (inStockOnly && !p.inStock) return false
+    if (categorySlug && !p.categorySlugs.includes(categorySlug)) return false
+    if (inStockOnly && (!p.inStock || p.isPreorder)) return false
     if (tokens.length) {
       const hay = norm(`${p.name} ${p.note ?? ''}`)
       if (!tokens.every((t) => hay.includes(t))) return false

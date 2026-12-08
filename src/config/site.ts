@@ -1,16 +1,19 @@
 // Налаштування сайту. Порожні поля не відображаються на сторінці.
-// Заповніть їх, коли будуть надані справжні контакти.
 export const siteConfig = {
   name: 'МОРЕ & СМАК',
   slogan: 'Свіжість. Якість. Задоволення.',
   address: 'Київ, вул. Прирічна, 13',
-  mapLat: 50.5160186,
-  mapLng: 30.5168023,
-  mapUrl: 'https://maps.app.goo.gl/ipo41Kd2gGKEXojM7',
-  pickup: 'Самовивіз: щоп’ятниці',
+  mapLat: 50.516359,
+  mapLng: 30.516969,
+  mapUrl: 'https://maps.app.goo.gl/7GHugknGw8DVgoRs8',
+  pickup: 'Самовивіз: вт 15:00–18:00, пт 13:00–18:00',
   delivery: 'Доставка Новою поштою',
-  phone: '', // напр. «+380...» — поки не надано
-  telegramUrl: '', // посилання на Telegram — поки не надано
+  contactName: 'Світлана',
+  phone: '+380979876434',
+  phoneDisplay: '097 987 64 34',
+  workHours: '9:00–18:00',
+  telegramUrl: 'https://t.me/+380979876434',
+  viberUrl: 'viber://chat?number=%2B380979876434',
   instagramUrl: '',
   facebookUrl: '',
   currency: '₴',

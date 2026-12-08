@@ -1,8 +1,9 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useFavorites } from '../favorites/FavoritesContext'
 import type { Product } from '../data/types'
 import Icon from './Icon'
 import AddToCartButton from './AddToCartButton'
+import StockStatus from './StockStatus'
 import PriceBlock, { discountPercent } from './PriceBlock'
 
 interface Props {
@@ -10,7 +11,8 @@ interface Props {
 }
 
 export default function ProductCard({ product }: Props) {
-  const [liked, setLiked] = useState(false)
+  const { has, toggle } = useFavorites()
+  const liked = has(product.id)
   const percent = discountPercent(product)
   return (
     <article className={`card${percent > 0 ? ' card--sale' : ''}${product.isDeal ? ' card--deal' : ''}`}>
@@ -24,14 +26,14 @@ export default function ProductCard({ product }: Props) {
       <button
         type="button"
         className={`card__like${liked ? ' is-active' : ''}`}
-        aria-label="Додати в обране"
+        aria-label={liked ? 'Прибрати з обраного' : 'Додати в обране'}
         aria-pressed={liked}
-        onClick={() => setLiked((v) => !v)}
+        onClick={() => toggle(product.id)}
       >
         <Icon name="heart" size={20} />
       </button>
       <Link to={`/product/${product.slug}`} className="card__img" aria-hidden="true" tabIndex={-1}>
-        {product.imageUrl ? <img src={product.imageUrl} alt="" /> : <span>{product.emoji}</span>}
+        {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" decoding="async" /> : <span>{product.emoji}</span>}
       </Link>
       <h3 className="card__name">
         <Link to={`/product/${product.slug}`}>
@@ -40,10 +42,8 @@ export default function ProductCard({ product }: Props) {
         </Link>
       </h3>
       <PriceBlock product={product} />
-      <div className={`card__stock${product.inStock ? '' : ' is-out'}`}>
-        <i /> {product.inStock ? 'В наявності' : 'Немає в наявності'}
-      </div>
-      <AddToCartButton product={product} />
+      <StockStatus product={product} />
+      <AddToCartButton product={product} chooseVariantLink />
     </article>
   )
 }

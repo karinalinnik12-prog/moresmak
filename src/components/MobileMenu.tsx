@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { getCategoriesSync } from '../data/repository'
 import { siteConfig } from '../config/site'
+import { useAuth } from '../auth/AuthContext'
 import Logo from './Logo'
 import Icon from './Icon'
 
@@ -12,6 +13,7 @@ interface Props {
 
 export default function MobileMenu({ open, onClose }: Props) {
   const categories = getCategoriesSync()
+  const { user } = useAuth()
 
   useEffect(() => {
     if (!open) return
@@ -48,10 +50,20 @@ export default function MobileMenu({ open, onClose }: Props) {
         </ul>
         <ul className="drawer__info">
           <li>
-            <Link to="/delivery" onClick={onClose}>Доставка</Link>
+            <Link to="/favorites" onClick={onClose}>
+              <Icon name="heart" size={16} /> Обране
+            </Link>
           </li>
           <li>
-            <Link to="/payment" onClick={onClose}>Оплата</Link>
+            <Link to={user ? '/account' : '/login'} onClick={onClose}>
+              <Icon name="user" size={16} /> {user ? 'Кабінет' : 'Вхід / Реєстрація'}
+            </Link>
+          </li>
+          <li>
+            <Link to="/about" onClick={onClose}>Про магазин</Link>
+          </li>
+          <li>
+            <Link to="/delivery" onClick={onClose}>Доставка</Link>
           </li>
           <li>
             <Link to="/contacts" onClick={onClose}>Контакти</Link>

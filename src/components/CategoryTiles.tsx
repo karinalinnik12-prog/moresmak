@@ -8,7 +8,7 @@ export default function CategoryTiles() {
       {categories.map((c) => (
         <Link key={c.id} to={`/category/${c.slug}`} className="tile">
           <span className="tile__img" aria-hidden="true">
-            {c.imageUrl ? <img src={c.imageUrl} alt="" /> : c.emoji}
+            {c.imageUrl ? <img src={c.imageUrl} alt="" loading="lazy" decoding="async" /> : c.emoji}
           </span>
           <span className="tile__name">{c.name}</span>
         </Link>

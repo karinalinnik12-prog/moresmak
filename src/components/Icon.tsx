@@ -22,6 +22,8 @@ const paths: Record<string, ReactNode> = {
   crown: <path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z" />,
   bag: <path d="M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2" fill="none" />,
   close: <path d="M6 6l12 12M18 6 6 18" fill="none" />,
+  viber: <path d="M12 3C7.300 3 4 5.600 4 10c0 2.400 1 4.200 2.700 5.400V20l3.100-2.300c.7.200 1.400.300 2.200.300 4.700 0 8-2.600 8-7s-3.300-7-8-7Zm-2.200 5c.2 1.800 2.200 4 4.200 4.500" fill="none" />,
+  logout: <path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" fill="none" />,
 }
 
 interface Props {

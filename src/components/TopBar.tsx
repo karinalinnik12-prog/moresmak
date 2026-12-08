@@ -1,5 +1,6 @@
 import { siteConfig } from '../config/site'
 import Icon from './Icon'
+import ViberLogo from './ViberLogo'
 
 export default function TopBar() {
   return (
@@ -17,6 +18,16 @@ export default function TopBar() {
           </span>
         </div>
         <div className="topbar__social">
+          {siteConfig.phone && (
+            <a href={`tel:${siteConfig.phone}`} className="topbar__phone">
+              {siteConfig.phoneDisplay}
+            </a>
+          )}
+          {siteConfig.viberUrl && (
+            <a href={siteConfig.viberUrl} aria-label="Viber">
+              <ViberLogo size={18} />
+            </a>
+          )}
           {siteConfig.telegramUrl && (
             <a href={siteConfig.telegramUrl} aria-label="Telegram" target="_blank" rel="noreferrer">
               <Icon name="telegram" size={16} />

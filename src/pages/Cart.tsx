@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs'
 import Icon from '../components/Icon'
 import { useCart } from '../cart/CartContext'
-import { formatPrice } from '../utils/format'
+import { formatMoney, formatTotals } from '../utils/format'
 
 export default function Cart() {
-  const { lines, count, total, setQty, remove, clear } = useCart()
+  const { lines, count, totals, setQty, remove, clear } = useCart()
 
   return (
     <div className="container cart">
@@ -26,31 +26,33 @@ export default function Cart() {
       ) : (
         <div className="cart__layout">
           <ul className="cart__list">
-            {lines.map(({ product, qty, total: lineTotal }) => (
-              <li key={product.id} className="cart__line">
+            {lines.map(({ key, product, variant, unitPrice, qty, total: lineTotal }) => (
+              <li key={key} className="cart__line">
                 <Link to={`/product/${product.slug}`} className="cart__img" aria-hidden="true" tabIndex={-1}>
-                  {product.imageUrl ? <img src={product.imageUrl} alt="" /> : <span>{product.emoji}</span>}
+                  {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" decoding="async" /> : <span>{product.emoji}</span>}
                 </Link>
                 <div className="cart__info">
                   <Link to={`/product/${product.slug}`} className="cart__name">
                     {product.name}
                     {product.note && <span className="card__note"> {product.note}</span>}
+                    {variant && <span className="card__note"> ({variant.label})</span>}
                   </Link>
+                  {product.isPreorder && <div className="card__stock is-preorder"><i /> Під замовлення</div>}
                   <div className="cart__unit">
-                    {formatPrice(product.price)} / {product.unit}
+                    {formatMoney(unitPrice, product.currency)} / {variant ? variant.label : product.unit}
                   </div>
                 </div>
                 <div className="stepper" role="group" aria-label={`Кількість: ${product.name}`}>
-                  <button type="button" onClick={() => setQty(product.id, qty - 1)} aria-label="Зменшити кількість">
+                  <button type="button" onClick={() => setQty(key, qty - 1)} aria-label="Зменшити кількість">
                     −
                   </button>
                   <span aria-live="polite">{qty}</span>
-                  <button type="button" onClick={() => setQty(product.id, qty + 1)} aria-label="Збільшити кількість">
+                  <button type="button" onClick={() => setQty(key, qty + 1)} aria-label="Збільшити кількість">
                     +
                   </button>
                 </div>
-                <div className="cart__sum">{formatPrice(lineTotal)}</div>
-                <button type="button" className="cart__remove" aria-label={`Видалити: ${product.name}`} onClick={() => remove(product.id)}>
+                <div className="cart__sum">{formatMoney(lineTotal, product.currency)}</div>
+                <button type="button" className="cart__remove" aria-label={`Видалити: ${product.name}`} onClick={() => remove(key)}>
                   <Icon name="close" size={18} />
                 </button>
               </li>
@@ -65,7 +67,7 @@ export default function Cart() {
             </div>
             <div className="summary__row summary__row--total">
               <span>До сплати</span>
-              <strong>{formatPrice(total)}</strong>
+              <strong>{formatTotals(totals.uah, totals.usd)}</strong>
             </div>
             <Link to="/checkout" className="btn btn--orange btn--wide">
               Оформити замовлення <Icon name="arrowRight" size={16} />

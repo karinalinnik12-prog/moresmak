@@ -1,5 +1,5 @@
 import type { CartLine } from '../cart/CartContext'
-import { isSupabaseConfigured, sbFunction } from './supabase'
+import { isSupabaseConfigured, sbFunction, supabase } from './supabase'
 
 export type DeliveryMethod = 'pickup' | 'nova-poshta'
 export type PaymentMethod = 'cash-on-pickup' | 'cod' | 'card-transfer'
@@ -12,6 +12,8 @@ export const paymentLabels: Record<PaymentMethod, string> = {
 
 export interface OrderItem {
   productId: string
+  variantId?: string
+  currency?: 'UAH' | 'USD'
   name: string
   unit: string
   price: number
@@ -24,14 +26,15 @@ export interface Order {
   customer: { name: string; phone: string }
   delivery: {
     method: DeliveryMethod
-    pickupDate?: string // ISO-дата п’ятниці
+    pickupDate?: string // ISO-дата самовивозу (вівторок або п’ятниця)
     city?: string
     branch?: string
   }
   payment?: PaymentMethod
   comment?: string
   items: OrderItem[]
-  total: number
+  total: number // сума в гривнях
+  totalUsd?: number // сума в доларах (для товарів у $)
 }
 
 export type NewOrder = Omit<Order, 'number' | 'createdAt'>
@@ -48,13 +51,18 @@ function readAll(): Order[] {
 }
 
 export function toOrderItems(lines: CartLine[]): OrderItem[] {
-  return lines.map((l) => ({
-    productId: l.product.id,
-    name: l.product.note ? `${l.product.name} ${l.product.note}` : l.product.name,
-    unit: l.product.unit,
-    price: l.product.price,
-    qty: l.qty,
-  }))
+  return lines.map((l) => {
+    const base = l.product.note ? `${l.product.name} ${l.product.note}` : l.product.name
+    return {
+      productId: l.product.id,
+      variantId: l.variant?.id,
+      name: l.variant ? `${base} (${l.variant.label})` : base,
+      currency: l.product.currency,
+      unit: l.product.unit,
+      price: l.unitPrice,
+      qty: l.qty,
+    }
+  })
 }
 
 function makeNumber(): string {
@@ -72,20 +80,28 @@ function makeNumber(): string {
 export async function submitOrder(data: NewOrder): Promise<Order> {
   let number = makeNumber()
   let total = data.total
+  let totalUsd = data.totalUsd ?? 0
   if (isSupabaseConfigured) {
     // Сервер сам перераховує ціни з БД, зберігає замовлення і сповіщає в Telegram.
-    const res = await sbFunction<{ number: string; total: number }>('create-order', {
-      customer: data.customer,
-      delivery: data.delivery,
-      payment: data.payment,
-      comment: data.comment,
-      items: data.items.map((i) => ({ productId: i.productId, qty: i.qty })),
-    })
+    // Якщо клієнт увійшов, передаємо його токен: замовлення потрапить в історію кабінету.
+    const session = supabase ? (await supabase.auth.getSession()).data.session : null
+    const res = await sbFunction<{ number: string; total: number; totalUsd?: number }>(
+      'create-order',
+      {
+        customer: data.customer,
+        delivery: data.delivery,
+        payment: data.payment,
+        comment: data.comment,
+        items: data.items.map((i) => ({ productId: i.productId, variantId: i.variantId, qty: i.qty })),
+      },
+      session?.access_token,
+    )
     number = res.number
     total = res.total
+    totalUsd = res.totalUsd ?? 0
   }
   // Локальна копія потрібна лише для сторінки підтвердження.
-  const order: Order = { ...data, total, number, createdAt: new Date().toISOString() }
+  const order: Order = { ...data, total, totalUsd, number, createdAt: new Date().toISOString() }
   const all = readAll()
   all.push(order)
   localStorage.setItem(STORAGE_KEY, JSON.stringify(all.slice(-20)))

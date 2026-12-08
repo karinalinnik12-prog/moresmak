@@ -46,7 +46,7 @@ export default function Catalog() {
     setParams(next, { replace: true })
   }
 
-  const countFor = (catSlug: string) => all.filter((p) => p.categorySlug === catSlug).length
+  const countFor = (catSlug: string) => all.filter((p) => p.categorySlugs.includes(catSlug)).length
   const keep = params.toString() ? `?${params.toString()}` : ''
 
   const title = q ? `Результати пошуку: «${q}»` : category ? category.name : 'Каталог товарів'

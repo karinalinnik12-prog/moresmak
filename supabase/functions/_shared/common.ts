@@ -18,6 +18,48 @@ export async function tg(method: string, body: Record<string, any> = {}) {
   return await res.json()
 }
 
+/** Способи оплати замовлення (для повідомлень адмінам). */
+export const PAYMENT_LABELS: Record<string, string> = {
+  'cash-on-pickup': 'Готівкою або карткою при самовивозі',
+  cod: 'Накладений платіж (оплата у відділенні)',
+  'card-transfer': 'Переказ на картку (реквізити надіслати клієнту)',
+}
+
+/** Дні самовивозу: 2 — вівторок, 5 — п’ятниця (як у Date.getUTCDay). */
+const PICKUP_DAYS: Record<number, { name: string; time: string }> = {
+  2: { name: 'вівторок', time: '15:00–18:00' },
+  5: { name: 'п’ятниця', time: '13:00–18:00' },
+}
+
+/** Сьогоднішня дата за київським часом, YYYY-MM-DD. */
+export const kyivToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date())
+
+/** Дата самовивозу припустима: формат YYYY-MM-DD, вівторок або п’ятниця, не в минулому. */
+export function isValidPickupDate(iso: unknown): iso is string {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false
+  const d = new Date(`${iso}T12:00:00Z`)
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso) return false
+  return d.getUTCDay() in PICKUP_DAYS && iso >= kyivToday()
+}
+
+/** «вівторок 15:00–18:00, 08.12.2026» для повідомлень адмінам. */
+export function pickupText(iso: string): string {
+  const p = PICKUP_DAYS[new Date(`${iso}T12:00:00Z`).getUTCDay()]
+  const [y, m, d] = iso.split('-')
+  return `${p ? `${p.name} ${p.time}, ` : ''}${d}.${m}.${y}`
+}
+
+/** «1200 ₴» або «15 $». */
+export const money = (n: number, currency: string = 'UAH') => `${n} ${currency === 'USD' ? '$' : '₴'}`
+
+/** Підсумок з двох валют: «1200 ₴ + 15 $». */
+export function totalsText(uah: number, usd = 0): string {
+  const parts: string[] = []
+  if (uah > 0 || usd <= 0) parts.push(money(uah, 'UAH'))
+  if (usd > 0) parts.push(money(usd, 'USD'))
+  return parts.join(' + ')
+}
+
 export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 

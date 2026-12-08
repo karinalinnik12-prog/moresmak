@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCart } from '../cart/CartContext'
+import { useFavorites } from '../favorites/FavoritesContext'
+import { useAuth } from '../auth/AuthContext'
 import Logo from './Logo'
 import Icon from './Icon'
 import MobileMenu from './MobileMenu'
@@ -10,6 +12,8 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
   const { count } = useCart()
+  const favorites = useFavorites()
+  const { user } = useAuth()
   const [params] = useSearchParams()
   const urlQuery = params.get('q') ?? ''
 
@@ -48,14 +52,15 @@ export default function Header() {
           />
         </form>
         <div className="header__actions">
-          <button className="action action--fav" type="button">
+          <Link to="/favorites" className="action action--fav" aria-label={`Обране, товарів: ${favorites.count}`}>
             <Icon name="heart" size={26} />
+            {favorites.count > 0 && <span className="action__badge">{favorites.count}</span>}
             <span>Обране</span>
-          </button>
-          <button className="action action--user" type="button">
+          </Link>
+          <Link to={user ? '/account' : '/login'} className="action action--user">
             <Icon name="user" size={26} />
-            <span>Вхід</span>
-          </button>
+            <span>{user ? 'Кабінет' : 'Вхід'}</span>
+          </Link>
           <Link to="/cart" className="action action--cart" aria-label={`Кошик, товарів: ${count}`}>
             <Icon name="cart" size={26} />
             {count > 0 && <span className="action__badge">{count}</span>}

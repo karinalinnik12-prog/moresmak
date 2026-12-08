@@ -4,7 +4,7 @@
 
 ## 1. Проєкт Supabase
 1. supabase.com → New project (безкоштовний тариф підходить).
-2. SQL Editor → вставити вміст `migrations/0001_init.sql` → Run; потім так само `0002_grants.sql`, `0003_deal_discount.sql` і `0004_payment_method.sql` (спосіб оплати замовлення).
+2. SQL Editor → вставити вміст `migrations/0001_init.sql` → Run; потім так само `0002_grants.sql`, `0003_deal_discount.sql` і `0004_payment_method.sql` (спосіб оплати замовлення), `0005_hidden_to_out_of_stock.sql` і `0006_customer_accounts.sql` (кабінет клієнта: `user_id` у замовленнях і політики доступу) і `0007_product_variants.sql` (фасування товарів).
 3. Project Settings → API: скопіювати **Project URL** і **anon public** ключ у `more-i-smak/.env.local`:
    ```
    VITE_SUPABASE_URL=https://xxxx.supabase.co
