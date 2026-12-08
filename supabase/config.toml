@@ -1,0 +1,12 @@
+project_id = "more-i-smak"
+
+# Telegram викликає webhook без JWT. Доступ захищено секретним заголовком
+# та списком адміністраторів (bot_admins).
+[functions.telegram-bot]
+verify_jwt = false
+
+# Сайт викликає з anon-ключем.
+# Ключ sb_publishable_… не JWT, тому перевірка JWT вимкнена. Функція сама
+# валідує дані, а ціни бере з БД.
+[functions.create-order]
+verify_jwt = false
