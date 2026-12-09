@@ -18,15 +18,19 @@ interface Props {
 export default function PriceBlock({ product, large, variant }: Props) {
   const fmt = (n: number) => n.toLocaleString('uk-UA')
   const sym = currencySymbol(product.currency)
+  // «Ціна тижня»: ціна помаранчева (колір значка), навіть якщо діє знижка.
+  const deal = product.isDeal ? ' price--deal' : ''
 
   if (product.variants?.length) {
+    // Одне фасування показуємо як звичайну ціну, без «від».
+    const shown = variant ?? (product.variants.length === 1 ? product.variants[0] : undefined)
     return (
-      <div className={`price${large ? ' price--large' : ''}`}>
+      <div className={`price${large ? ' price--large' : ''}${deal}`}>
         <div className="price__now">
-          {variant ? (
+          {shown ? (
             <>
-              {fmt(variant.price)} {sym}
-              <small>/{variant.label}</small>
+              {fmt(shown.price)} {sym}
+              <small>/{shown.label}</small>
             </>
           ) : (
             <>
@@ -40,7 +44,7 @@ export default function PriceBlock({ product, large, variant }: Props) {
 
   const percent = discountPercent(product)
   return (
-    <div className={`price${large ? ' price--large' : ''}${percent ? ' price--sale' : ''}`}>
+    <div className={`price${large ? ' price--large' : ''}${percent ? ' price--sale' : ''}${deal}`}>
       {percent > 0 && product.oldPrice && (
         <div className="price__old">
           <s>

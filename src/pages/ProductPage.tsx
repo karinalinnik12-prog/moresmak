@@ -97,7 +97,7 @@ export default function ProductPage() {
             {product.note && <span className="card__note"> {product.note}</span>}
           </h1>
           <PriceBlock product={product} large variant={selected} />
-          {variants.length > 0 && (
+          {variants.length > 1 && (
             <div className="variants" role="radiogroup" aria-label="Фасування">
               <span className="variants__title">Фасування:</span>
               <div className="variants__list">

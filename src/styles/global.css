@@ -2572,3 +2572,40 @@ button.product__img--zoom {
     width: 118px;
   }
 }
+
+/* «Ціна тижня»: ціна помаранчева (колір значка), навіть коли діє знижка */
+.price--deal .price__now {
+  color: var(--orange-600);
+}
+
+/* Посилання на групу у Viber */
+.viber-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #7360f2;
+  font-weight: 700;
+}
+.footer__contacts a[href*='invite.viber.com'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Сума з валютою завжди в одному рядку («1 250 ₴»), особливо на телефоні */
+.cart__sum,
+.summary__row strong,
+.summary__items strong,
+.account__order summary strong,
+.account__items strong {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .cart__line {
+    grid-template-columns: 60px minmax(0, 1fr) auto;
+  }
+  .cart__sum {
+    justify-self: end;
+    text-align: right;
+  }
+}

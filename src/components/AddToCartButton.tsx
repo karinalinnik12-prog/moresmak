@@ -24,8 +24,11 @@ export default function AddToCartButton({ product, className = 'btn btn--navy bt
   }, [added])
 
   const hasVariants = Boolean(product.variants?.length)
+  // Одне фасування: це звичайний товар, додаємо його без вибору.
+  const single = product.variants?.length === 1 ? product.variants[0].id : undefined
+  const chosen = variantId ?? single
 
-  if (hasVariants && chooseVariantLink && product.inStock) {
+  if (hasVariants && !single && chooseVariantLink && product.inStock) {
     return (
       <Link to={`/product/${product.slug}`} className={className}>
         Обрати фасування
@@ -37,9 +40,9 @@ export default function AddToCartButton({ product, className = 'btn btn--navy bt
     <button
       type="button"
       className={className}
-      disabled={!product.inStock || (hasVariants && !variantId)}
+      disabled={!product.inStock || (hasVariants && !chosen)}
       onClick={() => {
-        add(product, 1, variantId)
+        add(product, 1, chosen)
         setAdded(true)
       }}
     >

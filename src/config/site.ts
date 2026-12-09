@@ -14,6 +14,8 @@ export const siteConfig = {
   workHours: '9:00–18:00',
   telegramUrl: 'https://t.me/+380979876434',
   viberUrl: 'viber://chat?number=%2B380979876434',
+  // Група у Viber з додатковою інформацією
+  viberGroupUrl: 'https://invite.viber.com/?g2=AQA1AGFy9oy8DUlQsp4qsI05cZG3WFOFS%2BM0LO%2BNxoISxQAXGyOPjj0IoIr1lT6G',
   instagramUrl: '',
   facebookUrl: '',
   currency: '₴',

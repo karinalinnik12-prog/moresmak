@@ -47,6 +47,7 @@ const HELP =
   '<b>Команди</b>\n' +
   '/add — додати товар\n' +
   '/list — товари: назва, уточнення, опис, ціна, фасування, фото, наявність\n' +
+  '/find — пошук товару за назвою (або просто напишіть частину назви)\n' +
   '/orders — замовлення: усі або за датою\n' +
   '/admins — доступ до бота (власник додає й прибирає адміністраторів)\n\n' +
   'Скасувати поточну дію: /cancel'
@@ -54,6 +55,7 @@ const HELP =
 const MENU_COMMANDS = [
   { command: 'add', description: 'Додати товар' },
   { command: 'list', description: 'Товари' },
+  { command: 'find', description: 'Пошук товару' },
   { command: 'orders', description: 'Замовлення' },
   { command: 'admins', description: 'Доступ до бота' },
 ]
@@ -215,6 +217,7 @@ async function showList(chat: number, offset = 0, messageId?: number) {
   const rows = data.map((p: Any) => [
     { text: `${p.in_stock ? '' : '❌ '}${p.name}${p.note ? ' ' + p.note : ''} — ${money(Number(p.price), p.currency)}`, data: `p:${p.id}` },
   ])
+  rows.unshift([{ text: '🔍 Пошук за назвою', data: 'find' }])
   const nav = []
   if (offset > 0) nav.push({ text: '« Назад', data: `list:${Math.max(0, offset - PAGE)}` })
   if (offset + PAGE < total) nav.push({ text: 'Далі »', data: `list:${offset + PAGE}` })
@@ -226,6 +229,33 @@ async function showList(chat: number, offset = 0, messageId?: number) {
   } else {
     await say(chat, text, kb(rows))
   }
+}
+
+/** Пошук товарів за частиною назви або уточнення (без урахування регістру), до 20 результатів. */
+async function searchProducts(chat: number, query: string) {
+  // Прибираємо символи, які мають спеціальне значення в запиті (кома, дужки, відсоток тощо).
+  const q = query.replace(/[%,()*\\"'`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50)
+  if (q.length < 2) return say(chat, 'Введіть щонайменше 2 літери назви, напр. «скумбр».')
+  const { data, error } = await db
+    .from('products')
+    .select('id,name,note,price,in_stock,currency')
+    .or(`name.ilike.*${q}*,note.ilike.*${q}*`)
+    .order('name')
+    .limit(21)
+  if (error) {
+    console.error(error)
+    return say(chat, 'Не вдалося виконати пошук. Спробуйте ще раз.')
+  }
+  const list = (data ?? []) as Any[]
+  if (list.length === 0) {
+    return say(chat, `За запитом «${esc(q)}» нічого не знайдено. Спробуйте коротше слово або /list.`, kb([[{ text: '🔍 Шукати ще', data: 'find' }]]))
+  }
+  const rows = list.slice(0, 20).map((p) => [
+    { text: `${p.in_stock ? '' : '❌ '}${p.name}${p.note ? ' ' + p.note : ''} — ${money(Number(p.price), p.currency)}`, data: `p:${p.id}` },
+  ])
+  rows.push([{ text: '🔍 Шукати ще', data: 'find' }])
+  const more = list.length > 20 ? '\nПоказано перші 20, уточніть запит.' : ''
+  await say(chat, `Знайдено за «${esc(q)}»: ${Math.min(list.length, 20)}.${more}`, kb(rows))
 }
 
 async function showProduct(chat: number, id: string) {
@@ -498,11 +528,29 @@ async function onMessage(m: Any) {
     await clearSession(chat)
     return showAdmins(chat, role)
   }
+  if (cmd === '/find') {
+    const q = text.slice(cmdRaw.length).trim()
+    if (q) {
+      await clearSession(chat)
+      return searchProducts(chat, q)
+    }
+    await setSession(chat, 'search', {})
+    return say(chat, 'Напишіть частину назви товару, напр. «скумбр». Скасувати: /cancel')
+  }
   if (cmd.startsWith('/')) return say(chat, 'Невідома команда.\n\n' + HELP)
 
   const s = await getSession(chat)
-  if (!s) return say(chat, 'Оберіть дію:\n\n' + HELP)
+  // Бот нічого не чекає: текст сприймаємо як пошук товару за назвою.
+  if (!s) {
+    if (!text) return say(chat, 'Оберіть дію:\n\n' + HELP)
+    return searchProducts(chat, text)
+  }
   const d = s.data
+  if (s.state === 'search') {
+    if (!text) return say(chat, 'Напишіть частину назви товару. Скасувати: /cancel')
+    await clearSession(chat)
+    return searchProducts(chat, text)
+  }
 
   switch (s.state) {
     case 'add_name': {
@@ -778,6 +826,9 @@ async function onCallback(q: Any) {
       return say(chat, 'Скасовано.')
     case 'list':
       return showList(chat, Number(arg) || 0, mid)
+    case 'find':
+      await setSession(chat, 'search', {})
+      return say(chat, 'Напишіть частину назви товару, напр. «скумбр». Скасувати: /cancel')
     case 'p':
       return showProduct(chat, arg)
     case 'pp':

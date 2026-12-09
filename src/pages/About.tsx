@@ -1,5 +1,6 @@
 import Breadcrumbs from '../components/Breadcrumbs'
 import ContactCard from '../components/ContactCard'
+import ViberGroupLink from '../components/ViberGroupLink'
 import StoreMap from '../components/StoreMap'
 import { siteConfig } from '../config/site'
 
@@ -20,6 +21,9 @@ export default function About() {
           щовівторка.
         </p>
         <p>Звертайтесь по будь-якому питанню: підкажемо, допоможемо з вибором і домовимось про зручний час отримання.</p>
+        <p>
+          <ViberGroupLink />
+        </p>
       </section>
 
       <section className="panel page__section">

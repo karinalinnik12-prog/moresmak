@@ -4,6 +4,7 @@ import { getCategoriesSync } from '../data/repository'
 import Logo from './Logo'
 import Icon from './Icon'
 import ViberLogo from './ViberLogo'
+import ViberGroupLink from './ViberGroupLink'
 
 export default function Footer() {
   const categories = getCategoriesSync().slice(0, 3)
@@ -69,6 +70,11 @@ export default function Footer() {
                 <a href={siteConfig.telegramUrl} target="_blank" rel="noreferrer">
                   Написати в Telegram
                 </a>
+              </li>
+            )}
+            {siteConfig.viberGroupUrl && (
+              <li>
+                <ViberGroupLink className="" />
               </li>
             )}
           </ul>
